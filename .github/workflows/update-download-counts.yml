@@ -1,0 +1,62 @@
+name: Update download counts
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/update-download-counts.yml'
+      - 'js/downloads.js'
+
+permissions:
+  contents: read
+
+jobs:
+  update-counts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch and publish download counts
+        env:
+          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+          NEOCITIES_API_KEY: ${{ secrets.NEOCITIES_API_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$CURSEFORGE_API_KEY" ]; then
+            echo "Add the CURSEFORGE_API_KEY repository secret before running this workflow."
+            exit 1
+          fi
+          if [ -z "$NEOCITIES_API_KEY" ]; then
+            echo "Add the NEOCITIES_API_KEY repository secret before running this workflow."
+            exit 1
+          fi
+
+          modrinth_response="$(curl --fail-with-body --silent --show-error --retry 2 \
+            --header 'User-Agent: gamma-files-site/1.0 (download counts)' \
+            https://api.modrinth.com/v2/project/gamma-files)"
+          curseforge_response="$(curl --fail-with-body --silent --show-error --retry 2 \
+            --header "x-api-key: $CURSEFORGE_API_KEY" \
+            --header 'Accept: application/json' \
+            https://api.curseforge.com/v1/mods/1079517)"
+
+          modrinth_count="$(jq -er '.downloads | select(type == "number" and . >= 0)' <<< "$modrinth_response")"
+          curseforge_count="$(jq -er '.data.downloadCount | select(type == "number" and . >= 0)' <<< "$curseforge_response")"
+          counts_file="$(mktemp)"
+          trap 'rm -f "$counts_file"' EXIT
+
+          jq -n \
+            --argjson modrinth "$modrinth_count" \
+            --argjson curseforge "$curseforge_count" \
+            --arg updatedAt "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
+            '{modrinth: $modrinth, curseforge: $curseforge, updatedAt: $updatedAt}' \
+            > "$counts_file"
+
+          upload_response="$(curl --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer $NEOCITIES_API_KEY" \
+            --form "download-counts.json=@$counts_file;type=application/json" \
+            https://neocities.org/api/upload)"
+          jq -e '.result == "success"' >/dev/null <<< "$upload_response"
+          echo "Published download counts: Modrinth $modrinth_count, CurseForge $curseforge_count."

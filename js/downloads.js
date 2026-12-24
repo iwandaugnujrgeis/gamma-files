@@ -1,38 +1,18 @@
 (function () {
-  const MODRINTH_PROJECT_ID = 'gamma-files-lite';
-  const CURSEFORGE_PROJECT_ID = '1079517';
-  const CURSEFORGE_API_KEY = '$$2a$10$WKM6TppP238C16FE9npIpeIyJhgPZfGIqDvFj/m93eoIskbBAiFAS';
-
   const INTERVAL_MS = 10 * 60 * 1000;
 
-  async function fetchModrinth() {
+  async function fetchDownloadCounts() {
     try {
-      const res = await fetch(`https://api.modrinth.com/v2/project/${MODRINTH_PROJECT_ID}`, {
-        headers: { 'User-Agent': 'gamma-files-site/1.0 (contact via modrinth)' }
-      });
-      if (!res.ok) throw new Error('Modrinth fetch failed');
+      const res = await fetch(`download-counts.json?ts=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`Download count fetch failed: HTTP ${res.status}`);
       const data = await res.json();
-      return typeof data.downloads === 'number' ? data.downloads : 0;
+      return {
+        modrinth: Number.isSafeInteger(data.modrinth) && data.modrinth >= 0 ? data.modrinth : null,
+        curseforge: Number.isSafeInteger(data.curseforge) && data.curseforge >= 0 ? data.curseforge : null,
+        updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : null
+      };
     } catch (e) {
-      console.warn('Modrinth fetch error:', e);
-      return null;
-    }
-  }
-
-  async function fetchCurseForge() {
-    if (CURSEFORGE_API_KEY.includes('PLACEHOLDER')) return null;
-    try {
-      const res = await fetch(`https://api.curseforge.com/v1/mods/${CURSEFORGE_PROJECT_ID}`, {
-        headers: {
-          'x-api-key': CURSEFORGE_API_KEY,
-          'Accept': 'application/json'
-        }
-      });
-      if (!res.ok) throw new Error('CurseForge fetch failed');
-      const data = await res.json();
-      return data?.data?.downloadCount ?? 0;
-    } catch (e) {
-      console.warn('CurseForge fetch error:', e);
+      console.warn('Download count fetch error:', e);
       return null;
     }
   }
@@ -49,30 +29,23 @@
     el.classList.add('loading');
     el.textContent = '…';
 
-    const [mrCount, cfCount] = await Promise.all([fetchModrinth(), fetchCurseForge()]);
-
-    let total = 0;
-    let parts = [];
-
-    if (mrCount !== null) {
-      total += mrCount;
-      parts.push(`${formatNumber(mrCount)} on Modrinth`);
-    }
-    if (cfCount !== null) {
-      total += cfCount;
-      parts.push(`${formatNumber(cfCount)} on CurseForge`);
-    }
+    const counts = await fetchDownloadCounts();
 
     el.classList.remove('loading');
 
-    if (parts.length === 0) {
+    if (!counts || (counts.modrinth === null && counts.curseforge === null)) {
       el.textContent = '(download count unavailable)';
-    } else if (parts.length === 1) {
-      el.textContent = formatNumber(total);
-    } else {
-      el.textContent = formatNumber(total);
-      el.title = parts.join(' + ');
+      return;
     }
+
+    const availableCounts = [counts.modrinth, counts.curseforge].filter(Number.isSafeInteger);
+    el.textContent = formatNumber(availableCounts.reduce((total, count) => total + count, 0));
+
+    const details = [];
+    if (counts.modrinth !== null) details.push(`${formatNumber(counts.modrinth)} on Modrinth`);
+    if (counts.curseforge !== null) details.push(`${formatNumber(counts.curseforge)} on CurseForge`);
+    if (counts.updatedAt) details.push(`Last updated ${new Date(counts.updatedAt).toLocaleString()}`);
+    el.title = details.join(' + ');
   }
 
   const DISCORD_INVITE = 'xgf7VWUczW';
@@ -120,7 +93,6 @@
   document.addEventListener('DOMContentLoaded', function () {
     updateCounter();
     updateDiscord();
-    setInterval(updateCounter, INTERVAL_MS);
     setInterval(updateDiscord, INTERVAL_MS);
   });
 })();
