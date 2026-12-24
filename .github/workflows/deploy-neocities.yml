@@ -1,0 +1,72 @@
+name: Deploy to Neocities
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Upload site to Neocities
+        env:
+          NEOCITIES_API_KEY: ${{ secrets.NEOCITIES_API_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$NEOCITIES_API_KEY" ]; then
+            echo "NEOCITIES_API_KEY is not configured."
+            exit 1
+          fi
+
+          files=()
+          paths=()
+          hash_args=()
+          while IFS= read -r -d '' file; do
+            site_path="${file#./}"
+            hash="$(sha1sum "$file" | cut -d ' ' -f1)"
+            files+=("$file")
+            paths+=("$site_path")
+            hash_args+=(--data-urlencode "$site_path=$hash")
+          done < <(
+            find . -maxdepth 1 -type f \( -name '*.html' -o -name '*.json' \) -print0
+            find css game help images js -type f -print0
+          )
+
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No site files were found to deploy."
+            exit 1
+          fi
+
+          hash_response="$(curl --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer $NEOCITIES_API_KEY" \
+            "${hash_args[@]}" \
+            https://neocities.org/api/upload_hash)"
+          jq -e '.result == "success"' >/dev/null <<< "$hash_response"
+
+          form_args=()
+          for i in "${!files[@]}"; do
+            site_path="${paths[$i]}"
+            jq -e --arg path "$site_path" '.files | has($path)' >/dev/null <<< "$hash_response"
+            if jq -e --arg path "$site_path" '.files[$path] == false' >/dev/null <<< "$hash_response"; then
+              form_args+=(--form "$site_path=@${files[$i]}")
+            fi
+          done
+
+          if [ "${#form_args[@]}" -eq 0 ]; then
+            echo "All site files are already up to date."
+            exit 0
+          fi
+
+          curl --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer $NEOCITIES_API_KEY" \
+            "${form_args[@]}" \
+            https://neocities.org/api/upload
