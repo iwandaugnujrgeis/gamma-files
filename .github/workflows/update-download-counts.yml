@@ -35,10 +35,27 @@ jobs:
             https://api.modrinth.com/v2/project/gamma-files)"
 
           echo "Requesting CurseForge project counts..."
-          curseforge_response="$(curl --fail-with-body --silent --show-error --retry 2 \
+          curseforge_response_file="$(mktemp)"
+          trap 'rm -f "$curseforge_response_file"' EXIT
+          curseforge_status="$(curl --silent --show-error --retry 2 \
             --header "x-api-key: $CURSEFORGE_API_KEY" \
             --header 'Accept: application/json' \
+            --output "$curseforge_response_file" \
+            --write-out '%{http_code}' \
             https://api.curseforge.com/v1/mods/1079517)"
+
+          if [[ "$curseforge_status" != 2* ]]; then
+            echo "CurseForge API returned HTTP $curseforge_status."
+            if ! jq -er '.errorMessage // .message // .error // empty' "$curseforge_response_file" 2>/dev/null; then
+              cat "$curseforge_response_file"
+            fi
+            if [ "$curseforge_status" = "403" ]; then
+              echo "Check that CURSEFORGE_API_KEY is a valid CurseForge for Studios API key with access to this project."
+              echo "The key must be stored as the repository Actions secret named CURSEFORGE_API_KEY."
+            fi
+            exit 1
+          fi
+          curseforge_response="$(cat "$curseforge_response_file")"
 
           modrinth_count="$(jq -er '.downloads | select(type == "number" and . >= 0)' <<< "$modrinth_response")"
           curseforge_count="$(jq -er '.data.downloadCount | select(type == "number" and . >= 0)' <<< "$curseforge_response")"
