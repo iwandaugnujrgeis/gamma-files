@@ -95,7 +95,7 @@
       window.className = 'download-digit';
       window.setAttribute('aria-hidden', 'true');
       reel.className = 'download-digit-reel';
-      reel.style.transform = `translateY(-${startDigit * 1.15}em)`;
+      reel.style.transform = `translateY(-${startDigit}em)`;
 
       for (let value = 0; value <= 9; value += 1) {
         const cell = document.createElement('span');
@@ -109,14 +109,13 @@
       digitIndex += 1;
     }
     el.dataset.count = String(count);
-    el.dataset.count = String(count);
 
     if (animate && reels.length > 0) {
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           reels.forEach(function (item) {
             item.reel.style.transitionDelay = `${(reels.length - item.index - 1) * 35}ms`;
-            item.reel.style.transform = `translateY(-${item.digit * 1.15}em)`;
+            item.reel.style.transform = `translateY(-${item.digit}em)`;
           });
         });
       });

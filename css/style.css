@@ -227,9 +227,8 @@ section.social > div { margin-top: 1.5em; }
 .intro-text em { font-style: italic; }
 
 #download-count {
-    display: inline-flex;
     color: var(--color-text);
-    font-weight: bold;
+    font-weight: inherit;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -247,15 +246,15 @@ section.social > div { margin-top: 1.5em; }
     border: 0;
 }
 
-.download-count-visual { display: inline-flex; }
+.download-count-visual { display: inline; }
 
 .download-digit {
     display: inline-block;
     width: 0.62em;
-    height: 1.15em;
+    height: 1em;
     overflow: hidden;
     text-align: center;
-    vertical-align: bottom;
+    vertical-align: baseline;
 }
 
 .download-digit-reel {
@@ -265,8 +264,8 @@ section.social > div { margin-top: 1.5em; }
 
 .download-digit-reel > span {
     display: block;
-    height: 1.15em;
-    line-height: 1.15em;
+    height: 1em;
+    line-height: 1em;
 }
 
 @media (prefers-reduced-motion: reduce) {
