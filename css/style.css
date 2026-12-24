@@ -320,6 +320,8 @@ ul.infobox li { margin-bottom: 1em; }
 .blog-post h2 { margin-top: 0; }
 .blog-post .post-date { font-size: 11px; color: var(--color-muted); margin-top: 0.3em; }
 .blog-post p { margin-top: 1em; line-height: 1.6; }
+.blog-post .blog-markdown-list { margin: 1em 0; padding-left: 2em; line-height: 1.6; }
+.blog-post .blog-markdown-list li { margin-bottom: 0.35em; overflow-wrap: anywhere; }
 
 #updates-list { list-style: none; margin: 0; padding: 0; }
 #updates-list li { margin-bottom: 1.8em; }
@@ -330,7 +332,7 @@ ul.infobox li { margin-bottom: 1em; }
 #updates-list li .post-title a { color: var(--color-link); }
 #updates-list li .post-title a:hover { color: var(--color-link-hover); }
 
-#updates-list li .post-excerpt { font-size: 12px; line-height: 1.5; color: var(--color-text); display: block; }
+#updates-list li .post-excerpt { font-size: 12px; line-height: 1.5; color: var(--color-text); display: block; overflow-wrap: anywhere; }
 #updates-list li .post-excerpt a { color: var(--color-muted); font-style: italic; }
 #updates-list li .post-excerpt a:hover { color: var(--color-link-hover); }
 

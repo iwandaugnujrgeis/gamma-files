@@ -36,15 +36,71 @@
   }
 
   function trimWords(text, limit) {
-    const parts = text.trim().split(/\s+/);
-    if (parts.length <= limit) return { text: text.trim(), truncated: false };
-    return { text: parts.slice(0, limit).join(' ') + '\u2026', truncated: true };
+    const trimmed = text.trim();
+    const words = Array.from(trimmed.matchAll(/[^\s\u2022]+/g));
+    if (words.length <= limit) return { text: trimmed, truncated: false };
+    const end = words[limit - 1].index + words[limit - 1][0].length;
+    return { text: trimmed.slice(0, end) + '\u2026', truncated: true };
+  }
+
+  function parseMarkdownBlocks(text) {
+    const lines = String(text).replace(/\r\n?/g, '\n').trim().split('\n');
+    const blocks = [];
+    let index = 0;
+
+    while (index < lines.length) {
+      if (!lines[index].trim()) {
+        index++;
+        continue;
+      }
+
+      const listMatch = lines[index].match(/^\s*[-*+]\s+(.+)$/);
+      if (listMatch) {
+        const items = [];
+        while (index < lines.length) {
+          const itemMatch = lines[index].match(/^\s*[-*+]\s+(.+)$/);
+          if (!itemMatch) break;
+          items.push(itemMatch[1]);
+          index++;
+        }
+        blocks.push({ type: 'list', items: items });
+        continue;
+      }
+
+      const paragraph = [];
+      while (index < lines.length && lines[index].trim() &&
+             !/^\s*[-*+]\s+/.test(lines[index])) {
+        paragraph.push(lines[index].trim());
+        index++;
+      }
+      blocks.push({ type: 'paragraph', text: paragraph.join(' ') });
+    }
+
+    return blocks;
   }
 
   function bodyToHtml(text) {
-    return text.trim().split(/\n\n+/).map(function (para) {
-      return '<p>' + escapeHtml(para).replace(/\n/g, '<br>') + '</p>';
+    return parseMarkdownBlocks(text).map(function (block) {
+      if (block.type === 'list') {
+        return '<ul class="blog-markdown-list">' + block.items.map(function (item) {
+          return '<li>' + escapeHtml(item) + '</li>';
+        }).join('') + '</ul>';
+      }
+      return '<p>' + escapeHtml(block.text) + '</p>';
     }).join('\n');
+  }
+
+  function bodyToText(text) {
+    return parseMarkdownBlocks(text).map(function (block) {
+      if (block.type === 'list') {
+        return block.items.map(function (item) { return '\u2022 ' + item; }).join('\n');
+      }
+      return block.text;
+    }).join('\n\n');
+  }
+
+  function excerptToHtml(text) {
+    return escapeHtml(text).replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
   }
 
   function renderFull(posts) {
@@ -69,12 +125,10 @@
     const items = shown.map(function (post) {
       const link = (rootPath || './') + 'blog.html#' + encodeURIComponent(post.id);
 
-      const rawText = post.bodyHtml
-        ? stripTags(post.bodyHtml)
-        : (post.body || '').replace(/\n/g, ' ');
+      const rawText = post.bodyHtml ? stripTags(post.bodyHtml) : bodyToText(post.body || '');
 
       const trimmed = trimWords(rawText, limit);
-      const excerptHtml = escapeHtml(trimmed.text) +
+      const excerptHtml = excerptToHtml(trimmed.text) +
         (trimmed.truncated
           ? ' <a href="' + escapeHtml(link) + '">Continue reading&hellip;</a>'
           : '');
