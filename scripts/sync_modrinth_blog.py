@@ -45,26 +45,12 @@ def make_post(version):
     if date.tzinfo is None:
         date = date.replace(tzinfo=timezone.utc)
 
-    metadata = [f"Version: {version_number}"]
-    for label, key in (
-        ("Minecraft", "game_versions"),
-        ("Loader", "loaders"),
-    ):
-        values = version.get(key) or []
-        if values:
-            metadata.append(f"{label}: {', '.join(values)}")
-    version_type = version.get("version_type")
-    if version_type:
-        metadata.append(f"Release type: {version_type}")
-
     changelog = (version.get("changelog") or "").strip()
-    metadata.append("Changelog:")
-    metadata.append(changelog or "No changelog provided.")
     return {
         "id": f"modrinth-{version_id}",
         "title": version.get("name") or f"Gamma Files {version_number}",
         "date": date.astimezone(timezone.utc).date().isoformat(),
-        "body": "\n".join(metadata),
+        "body": changelog,
     }
 
 
