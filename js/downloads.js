@@ -56,77 +56,11 @@
     return details.join(' + ');
   }
 
-  function renderCount(el, count, animate) {
-    const text = formatNumber(count);
-    const previousCount = Number(el.dataset.count);
-    const hasPreviousCount = Number.isSafeInteger(previousCount) && previousCount >= 0;
-    if (hasPreviousCount && previousCount === count) return;
-
-    const digitCount = text.replace(/,/g, '').length;
-    const previousDigits = hasPreviousCount
-      ? String(previousCount).slice(-digitCount).padStart(digitCount, '0')
-      : '';
-    const reels = [];
-    let digitIndex = 0;
-    el.replaceChildren();
-
-    const accessibleCount = document.createElement('span');
-    accessibleCount.className = 'download-count-label';
-    accessibleCount.textContent = text;
-    el.append(accessibleCount);
-
-    const visualCount = document.createElement('span');
-    visualCount.className = 'download-count-visual';
-    visualCount.setAttribute('aria-hidden', 'true');
-    el.append(visualCount);
-
-    for (const character of text) {
-      if (character < '0' || character > '9') {
-        visualCount.append(document.createTextNode(character));
-        continue;
-      }
-
-      const digit = Number(character);
-      const startDigit = animate
-        ? (previousDigits ? Number(previousDigits[digitIndex]) : 0)
-        : digit;
-      const window = document.createElement('span');
-      const reel = document.createElement('span');
-      window.className = 'download-digit';
-      window.setAttribute('aria-hidden', 'true');
-      reel.className = 'download-digit-reel';
-      reel.style.transform = `translateY(-${startDigit}em)`;
-
-      for (let value = 0; value <= 9; value += 1) {
-        const cell = document.createElement('span');
-        cell.textContent = String(value);
-        reel.append(cell);
-      }
-
-      window.append(reel);
-      visualCount.append(window);
-      if (animate) reels.push({ reel: reel, digit: digit, index: digitIndex });
-      digitIndex += 1;
-    }
-    el.dataset.count = String(count);
-
-    if (animate && reels.length > 0) {
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          reels.forEach(function (item) {
-            item.reel.style.transitionDelay = `${(reels.length - item.index - 1) * 35}ms`;
-            item.reel.style.transform = `translateY(-${item.digit}em)`;
-          });
-        });
-      });
-    }
-  }
-
-  function updateCounterDisplay(el, counts, animate) {
+  function updateCounterDisplay(el, counts) {
     const availableCounts = [counts.modrinth, counts.curseforge].filter(Number.isSafeInteger);
     if (availableCounts.length === 0) return;
     const total = availableCounts.reduce((sum, count) => sum + count, 0);
-    renderCount(el, total, animate);
+    el.textContent = formatNumber(total);
     el.title = formatCountDetails(counts);
     el.classList.remove('loading');
   }
@@ -137,14 +71,14 @@
 
     const counts = await fetchDownloadCounts();
     if (!counts) {
-      if (!el.dataset.count) {
+      if (el.textContent.trim() === '…') {
         el.classList.remove('loading');
         el.textContent = '(download count unavailable)';
       }
       return;
     }
 
-    updateCounterDisplay(el, counts, true);
+    updateCounterDisplay(el, counts);
     saveDownloadCounts(counts);
   }
 
@@ -194,7 +128,7 @@
     const counter = document.getElementById('download-count');
     const cachedCounts = readCachedDownloadCounts();
     if (counter && cachedCounts) {
-      updateCounterDisplay(counter, cachedCounts, false);
+      updateCounterDisplay(counter, cachedCounts);
     }
     updateCounter();
     updateDiscord();
