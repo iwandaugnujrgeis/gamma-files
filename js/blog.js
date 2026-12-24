@@ -103,12 +103,19 @@
     return escapeHtml(text).replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
   }
 
+  function renderModrinthTitle(post) {
+    if (!post.modrinthUrl) return escapeHtml(post.title);
+    const url = escapeHtml(post.modrinthUrl);
+    return '<a href="' + url + '" target="_blank" rel="noopener">' +
+      escapeHtml(post.title) + '</a>';
+  }
+
   function renderFull(posts) {
     return posts.map(function (post) {
       const html = post.bodyHtml || bodyToHtml(post.body || '');
       return [
         '<article class="blog-post" id="' + escapeHtml(post.id) + '">',
-        '  <h2>' + escapeHtml(post.title) + '</h2>',
+        '  <h2>' + renderModrinthTitle(post) + '</h2>',
         '  <p class="post-date">' + formatDate(post.date) + '</p>',
         html,
         '</article>'
@@ -130,13 +137,13 @@
       const trimmed = trimWords(rawText, limit);
       const excerptHtml = excerptToHtml(trimmed.text) +
         (trimmed.truncated
-          ? ' <a href="' + escapeHtml(link) + '">Continue reading&hellip;</a>'
+          ? ' <a href="' + escapeHtml(link) + '">Continue&hellip;</a>'
           : '');
 
       return [
         '<li>',
         '  <span class="post-date">' + formatDate(post.date) + '</span>',
-        '  <span class="post-title"><a href="' + escapeHtml(link) + '">' + escapeHtml(post.title) + '</a></span>',
+        '  <span class="post-title">' + renderModrinthTitle(post) + '</span>',
         '  <span class="post-excerpt">' + excerptHtml + '</span>',
         '</li>'
       ].join('\n');

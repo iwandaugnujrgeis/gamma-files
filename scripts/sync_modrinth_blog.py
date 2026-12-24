@@ -6,6 +6,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 
@@ -50,6 +51,10 @@ def make_post(version):
         "id": f"modrinth-{version_id}",
         "title": version.get("name") or f"Gamma Files {version_number}",
         "date": date.astimezone(timezone.utc).date().isoformat(),
+        "modrinthUrl": (
+            "https://modrinth.com/modpack/gamma-files/version/"
+            + quote(version_number, safe="")
+        ),
         "body": changelog,
     }
 
