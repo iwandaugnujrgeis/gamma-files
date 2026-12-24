@@ -23,6 +23,18 @@
     return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
+  function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, function (character) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[character];
+    });
+  }
+
   function trimWords(text, limit) {
     const parts = text.trim().split(/\s+/);
     if (parts.length <= limit) return { text: text.trim(), truncated: false };
@@ -31,7 +43,7 @@
 
   function bodyToHtml(text) {
     return text.trim().split(/\n\n+/).map(function (para) {
-      return '<p>' + para.replace(/\n/g, '<br>') + '</p>';
+      return '<p>' + escapeHtml(para).replace(/\n/g, '<br>') + '</p>';
     }).join('\n');
   }
 
@@ -39,8 +51,8 @@
     return posts.map(function (post) {
       const html = post.bodyHtml || bodyToHtml(post.body || '');
       return [
-        '<article class="blog-post" id="' + post.id + '">',
-        '  <h2>' + post.title + '</h2>',
+        '<article class="blog-post" id="' + escapeHtml(post.id) + '">',
+        '  <h2>' + escapeHtml(post.title) + '</h2>',
         '  <p class="post-date">' + formatDate(post.date) + '</p>',
         html,
         '</article>'
@@ -55,22 +67,22 @@
     if (shown.length === 0) return '<p class="dark">No posts yet.</p>';
 
     const items = shown.map(function (post) {
-      const link = (rootPath || './') + 'blog.html#' + post.id;
+      const link = (rootPath || './') + 'blog.html#' + encodeURIComponent(post.id);
 
       const rawText = post.bodyHtml
         ? stripTags(post.bodyHtml)
         : (post.body || '').replace(/\n/g, ' ');
 
       const trimmed = trimWords(rawText, limit);
-      const excerptHtml = trimmed.text +
+      const excerptHtml = escapeHtml(trimmed.text) +
         (trimmed.truncated
-          ? ' <a href="' + link + '">Continue reading&hellip;</a>'
+          ? ' <a href="' + escapeHtml(link) + '">Continue reading&hellip;</a>'
           : '');
 
       return [
         '<li>',
         '  <span class="post-date">' + formatDate(post.date) + '</span>',
-        '  <span class="post-title"><a href="' + link + '">' + post.title + '</a></span>',
+        '  <span class="post-title"><a href="' + escapeHtml(link) + '">' + escapeHtml(post.title) + '</a></span>',
         '  <span class="post-excerpt">' + excerptHtml + '</span>',
         '</li>'
       ].join('\n');
