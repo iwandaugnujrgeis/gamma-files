@@ -1,0 +1,37 @@
+name: Update Modrinth blog
+
+on:
+  schedule:
+    - cron: '37 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update-blog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Generate blog from Modrinth versions
+        run: python3 scripts/sync_modrinth_blog.py
+
+      - name: Publish blog.json to Neocities
+        env:
+          NEOCITIES_API_KEY: ${{ secrets.NEOCITIES_API_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$NEOCITIES_API_KEY" ]; then
+            echo "Add the NEOCITIES_API_KEY repository secret before running this workflow."
+            exit 1
+          fi
+
+          upload_response="$(curl --fail-with-body --silent --show-error \
+            --header "Authorization: ******" \
+            --form "blog.json=@blog.json;type=application/json" \
+            https://neocities.org/api/upload)"
+          jq -e '.result == "success"' >/dev/null <<< "$upload_response"
+          echo "Published the Modrinth version list to Neocities."

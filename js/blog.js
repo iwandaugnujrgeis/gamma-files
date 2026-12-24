@@ -3,7 +3,7 @@
   async function loadPosts(rootPath) {
     const url = (rootPath || './') + 'blog.json';
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return await res.json();
     } catch (e) {
