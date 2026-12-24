@@ -196,14 +196,23 @@ section.right.three-col {
 section.social h2 {
     font-size: 18px;
     color: #fff;
-    padding-left: 40px;
-    background-repeat: no-repeat;
-    background-position: 0 center;
-    padding-top: 3px;
+    display: flex;
+    align-items: center;
     min-height: 29px;
     margin-bottom: 1em;
 }
-section.social h2 a { color: #fff; text-decoration: none; }
+section.social h2 a {
+    color: #fff;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+section.social h2 .section-icon {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+}
 section.social h2 a:hover { color: var(--color-accent); }
 section.social > div { margin-top: 1.5em; }
 
