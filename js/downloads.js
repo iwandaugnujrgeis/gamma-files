@@ -48,20 +48,12 @@
     return n.toLocaleString('en-US');
   }
 
-  function formatCountDetails(counts) {
-    const details = [];
-    if (counts.modrinth !== null) details.push(`${formatNumber(counts.modrinth)} on Modrinth`);
-    if (counts.curseforge !== null) details.push(`${formatNumber(counts.curseforge)} on CurseForge`);
-    if (counts.updatedAt) details.push(`Last updated ${new Date(counts.updatedAt).toLocaleString()}`);
-    return details.join(' + ');
-  }
-
   function updateCounterDisplay(el, counts) {
     const availableCounts = [counts.modrinth, counts.curseforge].filter(Number.isSafeInteger);
     if (availableCounts.length === 0) return;
     const total = availableCounts.reduce((sum, count) => sum + count, 0);
     el.textContent = formatNumber(total);
-    el.title = formatCountDetails(counts);
+    el.removeAttribute('title');
     el.classList.remove('loading');
   }
 
