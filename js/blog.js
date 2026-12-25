@@ -83,7 +83,7 @@
     return blocks;
   }
 
-  function teaserMarkdownToHtml(text, limit) {
+  function teaserMarkdownToHtml(text, limit, continuationHtml) {
     const blocks = parseMarkdownBlocks(text);
     const truncated = countWords(bodyToText(text)) > limit;
     const html = [];
@@ -102,8 +102,9 @@
             ? trimWords(item, included).text
             : item;
           remaining -= included;
+          if (continuationHtml) excerpt = excerpt.replace(/\u2026$/, '');
           if (truncated && remaining === 0 && included === itemWordCount) {
-            excerpt += '\u2026';
+            if (!continuationHtml) excerpt += '\u2026';
           }
           items.push('<li>' + escapeHtml(excerpt) + '</li>');
           if (included < itemWordCount) break;
@@ -120,11 +121,19 @@
         ? trimWords(block.text, included).text
         : block.text;
       remaining -= included;
+      if (continuationHtml) excerpt = excerpt.replace(/\u2026$/, '');
       if (truncated && remaining === 0 && included === paragraphWordCount) {
-        excerpt += '\u2026';
+        if (!continuationHtml) excerpt += '\u2026';
       }
       html.push('<span class="blog-teaser-paragraph">' + escapeHtml(excerpt) + '</span>');
     });
+
+    if (continuationHtml && html.length) {
+      const lastIndex = html.length - 1;
+      html[lastIndex] = html[lastIndex].endsWith('</ul>')
+        ? html[lastIndex].replace(/<\/li><\/ul>$/, continuationHtml + '</li></ul>')
+        : html[lastIndex].replace(/<\/span>$/, continuationHtml + '</span>');
+    }
 
     return html.join('\n');
   }
@@ -186,12 +195,14 @@
 
       const trimmed = trimWords(rawText, limit);
       const isMarkdown = !post.bodyHtml && typeof post.body === 'string';
-      const excerptHtml = (isMarkdown
-        ? teaserMarkdownToHtml(post.body, limit)
-        : excerptToHtml(trimmed.text)) +
-        ((isMarkdown ? countWords(rawText) > limit : trimmed.truncated)
-          ? ' <a href="' + escapeHtml(link) + '">Continue&hellip;</a>'
-          : '');
+      const isTruncated = isMarkdown ? countWords(rawText) > limit : trimmed.truncated;
+      const continuationHtml = isTruncated
+        ? '<a class="blog-continue" href="' + escapeHtml(link) +
+          '" aria-label="Read full update" title="Read full update">...</a>'
+        : '';
+      const excerptHtml = isMarkdown
+        ? teaserMarkdownToHtml(post.body, limit, continuationHtml)
+        : excerptToHtml(trimmed.text.replace(/\u2026$/, '')) + continuationHtml;
 
       return [
         '<li>',
