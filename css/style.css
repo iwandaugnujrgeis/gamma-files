@@ -516,7 +516,6 @@ ul.infobox li { margin-bottom: 1em; }
     overflow: visible;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 120ms ease;
 }
 
 .store-cube-outline path {
