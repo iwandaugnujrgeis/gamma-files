@@ -50,6 +50,14 @@
     }
   }
 
+  function getIconHue(slug) {
+    let hash = 0;
+    for (let i = 0; i < slug.length; i += 1) {
+      hash = (hash * 31 + slug.charCodeAt(i)) | 0;
+    }
+    return Math.abs(hash) % 360;
+  }
+
   function createModItem(project) {
     const item = document.createElement('li');
     const link = document.createElement('a');
@@ -61,17 +69,28 @@
     const icon = document.createElement('span');
     icon.className = 'included-mod-icon';
     icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = project.title.trim().charAt(0).toUpperCase();
+    const hue = getIconHue(project.slug);
+    icon.style.setProperty('--mod-icon-top', 'hsl(' + hue + ' 55% 48%)');
+    icon.style.setProperty('--mod-icon-bottom', 'hsl(' + hue + ' 55% 28%)');
 
-    if (project.icon_url) {
+    const iconUrl = project.icon_url;
+    if (iconUrl) {
+      if (project.slug === 'etcetera') {
+        icon.classList.add('included-mod-icon--unframed');
+      }
+
       const image = document.createElement('img');
-      image.src = project.icon_url;
+      image.src = iconUrl;
       image.alt = '';
       image.loading = 'lazy';
       image.addEventListener('error', function () {
         image.remove();
+        icon.classList.remove('included-mod-icon--unframed');
+        icon.textContent = project.title.trim().charAt(0).toUpperCase();
       }, { once: true });
       icon.appendChild(image);
+    } else {
+      icon.textContent = project.title.trim().charAt(0).toUpperCase();
     }
 
     const name = document.createElement('span');

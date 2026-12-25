@@ -397,7 +397,7 @@ ul.infobox li { margin-bottom: 1em; }
     height: 48px;
     overflow: hidden;
     border-radius: 6px;
-    background: linear-gradient(to bottom, #744779, #321d37);
+    background: linear-gradient(to bottom, var(--mod-icon-top), var(--mod-icon-bottom));
     color: #fff;
     font-weight: bold;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 2px 4px rgba(0,0,0,0.4);
@@ -412,6 +412,13 @@ ul.infobox li { margin-bottom: 1em; }
     height: 100%;
     object-fit: cover;
 }
+.included-mod-icon--unframed {
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.included-mod-icon--unframed img { object-fit: contain; }
+.included-mod-icon--unframed::after { display: none; }
 .included-mod-icon::after {
     content: "";
     position: absolute;
