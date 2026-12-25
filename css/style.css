@@ -611,12 +611,15 @@ footer p {
   position: relative;
   z-index: 1;
 
-  padding: 15px 20px;
+  padding: 0 20px;
   margin: 0;
   font-size: 12px;
   line-height: 18px;
   color: #888;
 }
+
+footer p:first-child { padding-top: 15px; }
+footer p:last-child { padding-bottom: 15px; }
 
 footer a, footer a:visited { color: #aaa; text-decoration: none; }
 footer a:hover { color: #fff; }

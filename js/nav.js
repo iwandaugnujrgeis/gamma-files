@@ -41,9 +41,11 @@
     return [
       '<footer>',
       '  <p>',
-      '    Gamma Files: The Lost Update — an independent Minecraft modpack fan project.',
-      '    &ldquo;Minecraft&rdquo; is a trademark of Mojang AB / Microsoft.',
-      '    &mdash; <a href="' + r + 'credits.html">Credits</a>',
+      '    &ldquo;Gamma Files: The Lost Update&rdquo; is an independent Minecraft fan-project. Not affiliated with Mojang AB or Microsoft!',
+      '  </p>',
+      '  <p>',
+      '    &ldquo;Minecraft&rdquo; is a trademark of Mojang AB, Microsoft',
+      '    &bull; <a href="' + r + 'credits.html">Credits</a>',
       '  </p>',
       '</footer>'
     ].join('\n');
