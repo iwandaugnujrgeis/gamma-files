@@ -365,6 +365,8 @@ ul.infobox li { margin-bottom: 1em; }
 
 .included-mods-status { margin-top: var(--space-md); }
 .included-mods-status[role="alert"] { color: #ffb4a9; }
+.included-mod-groups[hidden] { display: none; }
+.included-mod-groups h3 { margin-top: 1.2em; }
 .included-mods {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));

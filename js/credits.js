@@ -2,6 +2,29 @@
   const MODRINTH_DEPENDENCIES_URL = 'https://api.modrinth.com/v2/project/gamma-files/dependencies';
   const MODS_STORAGE_KEY = 'gamma-files-included-mods';
   const REFRESH_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
+  const EXCLUDED_MODS = new Set(['friends-and-foes-flowery-mooblooms-forge', 'quark-oddities', 'dyed']);
+  const MOD_DISPLAY_NAMES = {
+    'fog-looks-good-now-port': 'Fog Looks Good Now',
+    'friends-and-foes-forge': 'Friends & Foes',
+    neruina: 'Neruina',
+    yacl: 'YetAnotherConfigLib',
+    'second-chance-forge': 'Second Chance',
+    morejs: 'MoreJS',
+    keybindjs: 'KeybindJS'
+  };
+  const MOD_CATEGORIES = {
+    critical: new Set([
+      'alexs-mobs', 'amendments', 'crafttweaker',
+      'embeddium', 'fancymenu', 'fog-looks-good-now-port',
+      'kubejs', 'moderner-beta', 'modernfix',
+      'nostalgic-tweaks', 'picture-mode', 'quark', 'rediscovered',
+      'spelunkery', 'subtle-effects', 'supplementaries'
+    ]),
+    minor: new Set([
+      'atmospheric', 'caverns-and-chasms', 'clayworks', 'easel-does-it', 'etcetera', 'friends-and-foes-forge', 'rosen', 'spawn-mod',
+      'sweety-garden', 'upgrade-aquatic'
+    ])
+  };
 
   function parseMods(value) {
     if (!Array.isArray(value)) return null;
@@ -12,12 +35,13 @@
         project.title.trim() &&
         typeof project.slug === 'string' &&
         project.slug &&
+        !EXCLUDED_MODS.has(project.slug) &&
         (project.icon_url === undefined ||
           project.icon_url === null ||
           typeof project.icon_url === 'string');
     }).map(function (project) {
       return {
-        title: project.title.trim(),
+        title: MOD_DISPLAY_NAMES[project.slug] || project.title.trim(),
         slug: project.slug,
         icon_url: project.icon_url || null
       };
@@ -32,6 +56,9 @@
       const mods = cached && parseMods(cached.mods);
       const updatedAt = cached && Number(cached.updatedAt);
       if (!mods || !Number.isFinite(updatedAt) || updatedAt > Date.now()) return null;
+      if (JSON.stringify(mods) !== JSON.stringify(cached.mods)) {
+        saveCachedMods(mods, updatedAt);
+      }
       return { mods: mods, updatedAt: updatedAt };
     } catch (error) {
       console.warn('Could not read cached included mods:', error);
@@ -39,11 +66,11 @@
     }
   }
 
-  function saveCachedMods(mods) {
+  function saveCachedMods(mods, updatedAt) {
     try {
       localStorage.setItem(MODS_STORAGE_KEY, JSON.stringify({
         mods: mods,
-        updatedAt: Date.now()
+        updatedAt: updatedAt === undefined ? Date.now() : updatedAt
       }));
     } catch (error) {
       console.warn('Could not cache included mods:', error);
@@ -104,21 +131,37 @@
 
   function renderIncludedMods(mods) {
     const status = document.getElementById('included-mods-status');
-    const list = document.getElementById('included-mods');
-    if (!status || !list) return;
+    const groups = document.getElementById('included-mods');
+    if (!status || !groups) return;
 
-    const fragment = document.createDocumentFragment();
+    const lists = {
+      critical: document.getElementById('critical-dependency-mods'),
+      minor: document.getElementById('minor-borrowings-mods'),
+      other: document.getElementById('other-mods')
+    };
+    const fragments = {
+      critical: document.createDocumentFragment(),
+      minor: document.createDocumentFragment(),
+      other: document.createDocumentFragment()
+    };
+
     mods.forEach(function (project) {
-      fragment.appendChild(createModItem(project));
+      const category = MOD_CATEGORIES.critical.has(project.slug)
+        ? 'critical'
+        : MOD_CATEGORIES.minor.has(project.slug) ? 'minor' : 'other';
+      fragments[category].appendChild(createModItem(project));
     });
-    list.replaceChildren(fragment);
-    list.hidden = false;
+
+    Object.keys(lists).forEach(function (category) {
+      lists[category].replaceChildren(fragments[category]);
+    });
+    groups.hidden = false;
   }
 
   async function refreshIncludedMods() {
     const status = document.getElementById('included-mods-status');
-    const list = document.getElementById('included-mods');
-    if (!status || !list) return;
+    const groups = document.getElementById('included-mods');
+    if (!status || !groups) return;
 
     try {
       const response = await fetch(MODRINTH_DEPENDENCIES_URL);
@@ -147,7 +190,7 @@
       status.textContent = '';
     } catch (error) {
       console.warn('Unable to refresh the included mods from Modrinth:', error);
-      if (!list.hidden) {
+      if (!groups.hidden) {
         status.textContent = 'Showing saved mods. Could not refresh the list; please try again later.';
         return;
       }
