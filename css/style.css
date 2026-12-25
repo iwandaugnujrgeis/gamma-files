@@ -29,6 +29,7 @@ hr { display: block; height: 1px; border: 0; border-top: 1px solid #555; margin:
     --color-dark:       #777;
     --color-muted:      #b1a5a5;
     --font-base:        'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --font-size-body:   13px;
     --container-width:  1000px;
     --layout-gutter:    20px;
     --space-xs:         0.35em;
@@ -47,7 +48,7 @@ html {
 
 body {
     background: var(--color-bg) url('../images/bg_main.png');
-    font: 13px/1.4 var(--font-base);
+    font: var(--font-size-body)/1.4 var(--font-base);
     color: var(--color-text);
     min-height: 100%;
     display: flex;
@@ -81,7 +82,6 @@ input, select { vertical-align: middle; }
 ::-moz-selection { background: #71b147; color: #593d29; text-shadow: none; }
 ::selection      { background: #71b147; color: #593d29; text-shadow: none; }
 
-.small { font-size: 11px; }
 .dark  { color: var(--color-dark); }
 
 header {
@@ -331,7 +331,6 @@ section.social > div { margin-top: 1.5em; }
 .aside-links {
     text-align: left;
     margin-top: 0;
-    font-size: 13px;
 }
 
 .home-primary .aside-links { margin-top: 1em; }
@@ -345,7 +344,6 @@ section.social > div { margin-top: 1.5em; }
     background-color: #333;
     border: 1px solid #666;
     margin: 2em 0;
-    font-size: 16px;
 }
 ul.infobox { list-style-type: none; }
 ul.infobox li { margin-bottom: 1em; }
@@ -452,7 +450,7 @@ ul.infobox li { margin-bottom: 1em; }
 #updates-list li .post-title a { color: var(--color-link); }
 #updates-list li .post-title a:hover { color: var(--color-link-hover); }
 
-#updates-list li .post-excerpt { font-size: 0.923em; line-height: 1.6; color: var(--color-text); display: block; overflow-wrap: anywhere; }
+#updates-list li .post-excerpt { line-height: 1.6; color: var(--color-text); display: block; overflow-wrap: anywhere; }
 #updates-list li .post-excerpt a { color: var(--color-muted); font-style: italic; }
 #updates-list li .post-excerpt a:hover { color: var(--color-link-hover); }
 #updates-list li .post-excerpt a.blog-continue {
@@ -687,7 +685,6 @@ footer p {
 
   padding: 0 20px;
   margin: 0;
-  font-size: 12px;
   line-height: 18px;
   color: #888;
 }
@@ -770,7 +767,6 @@ footer a:hover { color: #fff; }
 
 .discord-widget-fallback {
     margin-top: 0.8em;
-    font-size: 12px;
     color: var(--color-muted);
 }
 
