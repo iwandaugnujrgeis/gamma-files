@@ -363,6 +363,65 @@ ul.infobox li { margin-bottom: 1em; }
 .credits-entry { margin-bottom: 2em; }
 .credits-entry h3 { margin-top: 0; }
 
+.included-mods-status { margin-top: var(--space-md); }
+.included-mods-status[role="alert"] { color: #ffb4a9; }
+.included-mods {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: var(--space-sm) var(--layout-gutter);
+    list-style: none;
+    margin: var(--space-lg) 0;
+    padding: 0;
+}
+.included-mods[hidden] { display: none; }
+.included-mods li { min-width: 0; margin: 0; }
+.included-mod-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    min-width: 0;
+    color: var(--color-link);
+    overflow-wrap: anywhere;
+}
+.included-mod-link:hover { color: var(--color-link-hover); }
+.included-mod-link:focus-visible {
+    outline: 2px solid var(--color-link-hover);
+    outline-offset: 3px;
+}
+.included-mod-icon {
+    position: relative;
+    display: grid;
+    flex: 0 0 48px;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: linear-gradient(to bottom, #744779, #321d37);
+    color: #fff;
+    font-weight: bold;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 2px 4px rgba(0,0,0,0.4);
+    transition: filter 0.12s ease;
+}
+.included-mod-link:hover .included-mod-icon,
+.included-mod-link:focus-visible .included-mod-icon { filter: brightness(1.08); }
+.included-mod-icon img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.included-mod-icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.05), rgba(255,255,255,0) 55%);
+    pointer-events: none;
+}
+.included-mod-name { min-width: 0; }
+
 .blog-post { margin-bottom: var(--space-2xl); }
 .blog-post h2 { margin-top: 0; }
 .blog-post .post-date { font-size: 0.85em; color: var(--color-muted); margin: var(--space-xs) 0 var(--space-sm); }

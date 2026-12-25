@@ -14,20 +14,16 @@
     <section class="left page-content">
       <h1>Credits</h1>
 
-      <p>Gamma Files: The Lost Update is an independent fan modpack project.
-         This page lists the people and projects whose work made it possible.</p>
-
-      <h2>Modpack author</h2>
-      <div class="credits-entry">
-        <p><strong></strong> — concept, curation, packaging, and everything in between.</p>
-      </div>
-
-      <h2>Mods included</h2>
-      <div class="credits-entry">
-        <p>This modpack bundles mods by many talented developers. Each mod is listed with its author and license on the Modrinth and CurseForge pages.
-
+      <p>Gamma Files: The Lost Update is, primarily, a modpack—which is... a pack of mods! 
         </p>
-        <p><a href="https://modrinth.com/modpack/gamma-files" target="_blank" rel="noopener">Full mod list on Modrinth</a></p>
+      <p>The creation of the Gamma Files experience has been heavily curated (and a lot of mods' internals were gutted and messed around with ruthlessly), but many of the mechanics that are so integral to the modpack's experience have been laid out by the very talented members of the Minecraft community: mod developers, resourcepack-artists, and, of course, the members of my own Gamma Files community!</p>
+      <p>This page lists the people and projects whose work made Gamma Files possible!</p>
+
+      <h2 id="included-mods-heading">Mods included</h2>
+      <div class="credits-entry">
+        <p>This modpack would've never become what it is today without the incredibly-wonderful Minecraft community. Below is the list of all the mods that are bundled together within Gamma Files!</p>
+        <p id="included-mods-status" class="included-mods-status" role="status" aria-live="polite">Loading mods from Modrinth&hellip;</p>
+        <ul id="included-mods" class="included-mods" aria-labelledby="included-mods-heading" hidden></ul>
       </div>
 
       <h2>Assets and resources</h2>
@@ -57,6 +53,7 @@
 </div>
 
 <script src="js/nav.js"></script>
+<script src="js/credits.js"></script>
 <script>initNav('credits');</script>
 </body>
 </html>
