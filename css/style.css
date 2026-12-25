@@ -361,7 +361,7 @@ ul.infobox li { margin-bottom: 1em; }
 .page-content ul li { margin-bottom: 0.5em; }
 
 .credits-entry { margin-bottom: 2em; }
-.credits-entry h3 { margin-top: 0; }
+.credits-entry h3 { margin-top: 1.2em; }
 
 .included-mods-status { margin-top: var(--space-md); }
 .included-mods-status[role="alert"] { color: #ffb4a9; }
