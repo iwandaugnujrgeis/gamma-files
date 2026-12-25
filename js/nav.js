@@ -30,7 +30,7 @@
       '    <a id="logo" href="' + r + 'index.html">Gamma Files: The Lost Update</a>',
       '    <ul id="menu">' + menuItems + '</ul>',
       '    <div id="userbox">',
-      '      <a href="https://modrinth.com/modpack/gamma-files-lite" target="_blank" rel="noopener">Download</a>',
+      '      <a href="https://modrinth.com/modpack/gamma-files" target="_blank" rel="noopener">Download</a>',
       '    </div>',
       '  </div>',
       '</header>'

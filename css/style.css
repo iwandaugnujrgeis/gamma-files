@@ -353,6 +353,7 @@ ul.infobox li { margin-bottom: 1em; }
 .ir { display: block; text-indent: -999em; overflow: hidden; background-repeat: no-repeat; }
 
 .page-content h1 { margin-bottom: 0.5em; }
+.page-content .video-wrap { margin: var(--space-lg) 0; }
 .page-content p  { margin-top: 1.2em; line-height: 1.6; }
 .page-content ul { margin-top: 1em; }
 .page-content ul li { margin-bottom: 0.5em; }
