@@ -61,6 +61,19 @@
       document.body.insertAdjacentHTML('afterbegin', buildHeader(activePage));
     }
 
+    const header = document.querySelector('header');
+    if (header) {
+      const updateStickyHeaderHeight = function () {
+        document.documentElement.style.setProperty(
+          '--sticky-header-height',
+          header.getBoundingClientRect().height + 'px'
+        );
+      };
+
+      updateStickyHeaderHeight();
+      window.addEventListener('resize', updateStickyHeaderHeight);
+    }
+
     const target = document.getElementById('wrap') || document.body;
     target.insertAdjacentHTML('afterend', buildFooter(r));
   };

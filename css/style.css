@@ -85,7 +85,8 @@ input, select { vertical-align: middle; }
 .dark  { color: var(--color-dark); }
 
 header {
-    position: relative;
+    position: sticky;
+    top: 0;
 
     background: #211710 url('../images/bg_top.png');
     overflow: visible;
@@ -210,9 +211,10 @@ header::after {
 }
 
 @media screen and (min-width: 801px) {
-    .home-primary aside {
+    .home-primary aside,
+    #main > aside:has(.game-subnav, .help-subnav) {
         position: sticky;
-        top: 20px;
+        top: calc(var(--sticky-header-height, 48px) + var(--layout-gutter) + 1em);
     }
 }
 
@@ -361,8 +363,7 @@ ul.infobox li { margin-bottom: 1em; }
 .credits-entry { margin-bottom: 2em; }
 .credits-entry h3 { margin-top: 0; }
 
-.blog-post { margin-bottom: var(--space-2xl); border-bottom: 1px solid #333; padding-bottom: var(--space-xl); }
-.blog-post:last-child { border-bottom: none; }
+.blog-post { margin-bottom: var(--space-2xl); }
 .blog-post h2 { margin-top: 0; }
 .blog-post .post-date { font-size: 0.85em; color: var(--color-muted); margin: var(--space-xs) 0 var(--space-sm); }
 .blog-post p { margin-top: var(--space-base); line-height: 1.6; }
