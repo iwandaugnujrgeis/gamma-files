@@ -642,11 +642,20 @@ ul.infobox li { margin-bottom: 1em; }
     }
 
     .store-card { grid-column: 1 / -1; }
+
+    .store-artwork {
+        height: 160px;
+        margin-top: calc(var(--space-base) - 31px);
+        overflow: clip;
+        contain: paint;
+    }
+
+    .store-cube { top: 31px; }
+    .store-cube-outline { top: 0; }
 }
 
 @media screen and (max-width: 500px) {
     .store-card { grid-template-columns: 1fr; }
-    .store-artwork { margin-top: var(--space-base); }
     .store-copy { margin-top: 0; }
 }
 
