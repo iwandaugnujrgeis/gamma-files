@@ -442,7 +442,13 @@ ul.infobox li { margin-bottom: 1em; }
 
 #updates-list li .post-date { font-size: 0.85em; color: var(--color-muted); display: block; margin: var(--space-xs) 0 var(--space-sm); }
 
-#updates-list li .post-title { font-weight: bold; font-size: 14px; display: block; }
+#updates-list li .post-title,
+#links-list li a {
+    display: block;
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 1.4;
+}
 #updates-list li .post-title a { color: var(--color-link); }
 #updates-list li .post-title a:hover { color: var(--color-link-hover); }
 
@@ -468,10 +474,9 @@ ul.infobox li { margin-bottom: 1em; }
 .blog-post .blog-markdown-list li,
 #updates-list li .post-excerpt .blog-markdown-list li { margin-bottom: var(--space-xs); overflow-wrap: anywhere; }
 
-#links-list { list-style: none; margin-left: 0; padding: 0; }
+#links-list { list-style: none; margin: 0; padding: 0; }
 #links-list li { margin-bottom: 1.2em; }
-#links-list li a { font-size: 15px; font-weight: bold; }
-#links-list li span { display: block; color: var(--color-muted); font-size: 12px; margin-top: 2px; }
+#links-list li span { display: block; margin-top: 2px; }
 
 #main > section.store-page { grid-column: 1 / -1; min-width: 0; }
 
