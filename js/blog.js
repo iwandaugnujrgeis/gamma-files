@@ -43,6 +43,10 @@
     return { text: trimmed.slice(0, end) + '\u2026', truncated: true };
   }
 
+  function countWords(text) {
+    return Array.from(text.matchAll(/[^\s\u2022]+/g)).length;
+  }
+
   function parseMarkdownBlocks(text) {
     const lines = String(text).replace(/\r\n?/g, '\n').trim().split('\n');
     const blocks = [];
@@ -77,6 +81,52 @@
     }
 
     return blocks;
+  }
+
+  function teaserMarkdownToHtml(text, limit) {
+    const blocks = parseMarkdownBlocks(text);
+    const truncated = countWords(bodyToText(text)) > limit;
+    const html = [];
+    let remaining = limit;
+
+    blocks.forEach(function (block) {
+      if (remaining <= 0) return;
+
+      if (block.type === 'list') {
+        const items = [];
+        for (const item of block.items) {
+          if (remaining <= 0) break;
+          const itemWordCount = countWords(item);
+          const included = Math.min(itemWordCount, remaining);
+          let excerpt = included < itemWordCount
+            ? trimWords(item, included).text
+            : item;
+          remaining -= included;
+          if (truncated && remaining === 0 && included === itemWordCount) {
+            excerpt += '\u2026';
+          }
+          items.push('<li>' + escapeHtml(excerpt) + '</li>');
+          if (included < itemWordCount) break;
+        }
+        if (items.length) {
+          html.push('<ul class="blog-markdown-list">' + items.join('') + '</ul>');
+        }
+        return;
+      }
+
+      const paragraphWordCount = countWords(block.text);
+      const included = Math.min(paragraphWordCount, remaining);
+      let excerpt = included < paragraphWordCount
+        ? trimWords(block.text, included).text
+        : block.text;
+      remaining -= included;
+      if (truncated && remaining === 0 && included === paragraphWordCount) {
+        excerpt += '\u2026';
+      }
+      html.push('<span class="blog-teaser-paragraph">' + escapeHtml(excerpt) + '</span>');
+    });
+
+    return html.join('\n');
   }
 
   function bodyToHtml(text) {
@@ -135,16 +185,19 @@
       const rawText = post.bodyHtml ? stripTags(post.bodyHtml) : bodyToText(post.body || '');
 
       const trimmed = trimWords(rawText, limit);
-      const excerptHtml = excerptToHtml(trimmed.text) +
-        (trimmed.truncated
+      const isMarkdown = !post.bodyHtml && typeof post.body === 'string';
+      const excerptHtml = (isMarkdown
+        ? teaserMarkdownToHtml(post.body, limit)
+        : excerptToHtml(trimmed.text)) +
+        ((isMarkdown ? countWords(rawText) > limit : trimmed.truncated)
           ? ' <a href="' + escapeHtml(link) + '">Continue&hellip;</a>'
           : '');
 
       return [
         '<li>',
-        '  <span class="post-date">' + formatDate(post.date) + '</span>',
         '  <span class="post-title">' + renderModrinthTitle(post) + '</span>',
-        '  <span class="post-excerpt">' + excerptHtml + '</span>',
+        '  <span class="post-date">' + formatDate(post.date) + '</span>',
+        '  <div class="post-excerpt">' + excerptHtml + '</div>',
         '</li>'
       ].join('\n');
     }).join('\n');
