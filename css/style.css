@@ -507,8 +507,29 @@ ul.infobox li { margin-bottom: 1em; }
     pointer-events: none;
 }
 
-.store-cube:hover .store-cube__face {
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+.store-cube-outline {
+    position: absolute;
+    top: -31px;
+    left: 0;
+    width: 136px;
+    height: 160px;
+    overflow: visible;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 120ms ease;
+}
+
+.store-cube-outline path {
+    fill: none;
+    stroke: #000;
+    stroke-width: 0.75px;
+    stroke-opacity: 0.4;
+    stroke-linecap: butt;
+    stroke-linejoin: round;
+}
+
+.store-cube:hover + .store-cube-outline {
+    opacity: 1;
 }
 
 .faq dt { font-weight: bold; color: #fff; margin-top: 1.5em; }
